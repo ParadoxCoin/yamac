@@ -59,7 +59,15 @@ export function middleware(request: NextRequest) {
 
   // Protect admin routes
   if (pathname.startsWith('/admin')) {
-    // Admin auth check will be handled by NextAuth middleware
+    if (pathname === '/admin/login') {
+      return NextResponse.next();
+    }
+    const adminPassword = process.env.ADMIN_PASSWORD || 'parasut2026';
+    const adminAuth = request.cookies.get('admin_auth')?.value;
+    if (!adminAuth || adminAuth !== adminPassword) {
+      const loginUrl = new URL('/admin/login', request.url);
+      return NextResponse.redirect(loginUrl);
+    }
     return NextResponse.next();
   }
 

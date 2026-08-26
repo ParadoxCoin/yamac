@@ -5,6 +5,7 @@ import {
   uploadMedia,
   deleteMedia,
   generateId,
+  isBlobConfigured,
   type GalleryImage,
   type GalleryVideo,
 } from '@/lib/services/gallery';
@@ -18,15 +19,16 @@ function isAuthorized(request: NextRequest): boolean {
 }
 
 /**
- * GET /api/gallery — Returns gallery data (images + videos)
+ * GET /api/gallery — Returns gallery data (images + videos) and blob status
  */
 export async function GET() {
   try {
     const data = await getGalleryData();
-    return NextResponse.json(data);
-  } catch (error) {
+    const blobConfigured = isBlobConfigured();
+    return NextResponse.json({ ...data, blobConfigured });
+  } catch (error: any) {
     console.error('Gallery GET error:', error);
-    return NextResponse.json({ error: 'Failed to get gallery data' }, { status: 500 });
+    return NextResponse.json({ error: error.message || 'Galeri verileri alınamadı' }, { status: 500 });
   }
 }
 
@@ -85,24 +87,18 @@ export async function POST(request: NextRequest) {
     await saveGalleryData(gallery);
 
     return NextResponse.json({ success: true, gallery });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Gallery POST error:', error);
-    return NextResponse.json({ error: 'Upload failed' }, { status: 500 });
+    return NextResponse.json({ error: error.message || 'Yükleme işlemi başarısız oldu' }, { status: 500 });
   }
 }
 
 /**
  * PUT /api/gallery — Update gallery data (reorder, edit alt/category)
- *
- * Body JSON:
- *   - action: 'reorder' | 'update-item' | 'full-update'
- *   - For 'reorder': { type: 'image'|'video', orderedIds: string[] }
- *   - For 'update-item': { id: string, categoryKey?, alt? }
- *   - For 'full-update': { images: GalleryImage[], videos: GalleryVideo[] }
  */
 export async function PUT(request: NextRequest) {
   if (!isAuthorized(request)) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    return NextResponse.json({ error: 'Yetkisiz erişim. Lütfen giriş yapın.' }, { status: 401 });
   }
 
   try {
@@ -143,14 +139,14 @@ export async function PUT(request: NextRequest) {
       }
 
       default:
-        return NextResponse.json({ error: 'Unknown action' }, { status: 400 });
+        return NextResponse.json({ error: 'Geçersiz işlem' }, { status: 400 });
     }
 
     await saveGalleryData(gallery);
     return NextResponse.json({ success: true, gallery });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Gallery PUT error:', error);
-    return NextResponse.json({ error: 'Update failed' }, { status: 500 });
+    return NextResponse.json({ error: error.message || 'Güncelleme işlemi başarısız oldu' }, { status: 500 });
   }
 }
 
@@ -161,7 +157,7 @@ export async function PUT(request: NextRequest) {
  */
 export async function DELETE(request: NextRequest) {
   if (!isAuthorized(request)) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    return NextResponse.json({ error: 'Yetkisiz erişim. Lütfen giriş yapın.' }, { status: 401 });
   }
 
   try {
@@ -190,8 +186,8 @@ export async function DELETE(request: NextRequest) {
 
     await saveGalleryData(gallery);
     return NextResponse.json({ success: true, gallery });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Gallery DELETE error:', error);
-    return NextResponse.json({ error: 'Delete failed' }, { status: 500 });
+    return NextResponse.json({ error: error.message || 'Silme işlemi başarısız oldu' }, { status: 500 });
   }
 }

@@ -63,7 +63,7 @@ const CONFIG_BLOB_PATH = 'gallery/config.json';
 /**
  * Check if Vercel Blob is configured
  */
-function isBlobConfigured(): boolean {
+export function isBlobConfigured(): boolean {
   return !!process.env.BLOB_READ_WRITE_TOKEN;
 }
 
@@ -99,7 +99,7 @@ export async function getGalleryData(): Promise<GalleryData> {
  */
 export async function saveGalleryData(data: GalleryData): Promise<void> {
   if (!isBlobConfigured()) {
-    throw new Error('Vercel Blob is not configured. Add BLOB_READ_WRITE_TOKEN to environment.');
+    throw new Error('Vercel Blob Storage bağlantısı bulunamadı. Lütfen Vercel panelinizden Storage > Create Database > Blob adımlarını tamamlayın.');
   }
 
   const updatedData = { ...data, updatedAt: new Date().toISOString() };
@@ -127,7 +127,7 @@ export async function saveGalleryData(data: GalleryData): Promise<void> {
  */
 export async function uploadMedia(file: File, folder: string = 'gallery/media'): Promise<string> {
   if (!isBlobConfigured()) {
-    throw new Error('Vercel Blob is not configured.');
+    throw new Error('Vercel Blob Storage bağlantısı bulunamadı. Lütfen Vercel panelinizden Storage > Create Database > Blob adımlarını tamamlayın.');
   }
 
   const timestamp = Date.now();
@@ -150,7 +150,7 @@ export async function uploadMedia(file: File, folder: string = 'gallery/media'):
  */
 export async function deleteMedia(url: string): Promise<void> {
   if (!isBlobConfigured()) {
-    throw new Error('Vercel Blob is not configured.');
+    throw new Error('Vercel Blob Storage bağlantısı bulunamadı. Lütfen Vercel panelinizden Storage > Create Database > Blob adımlarını tamamlayın.');
   }
 
   // Only delete blob URLs, not local /images/ paths
