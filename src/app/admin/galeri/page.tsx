@@ -227,35 +227,7 @@ export default function AdminGalleryPage() {
             Fotoğraf ve videoları yükleyin, silin, sıralayın. Toplam: {gallery?.images.length || 0} fotoğraf, {gallery?.videos.length || 0} video
           </p>
         </div>
-
-        {/* Blob Storage Status Badge */}
-        <div>
-          {gallery?.blobConfigured ? (
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-              <span>Vercel Blob Storage: Aktif (Canlı Depolama)</span>
-            </div>
-          ) : (
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold" title="Yüklenen dosyaların kalıcı olması için Vercel Blob gereklidir.">
-              <AlertTriangle className="w-4 h-4 text-amber-600" />
-              <span>Vercel Blob: Bekleniyor (Varsayılan Galeri Aktif)</span>
-            </div>
-          )}
-        </div>
       </div>
-
-      {/* Notice about Vercel Blob if not connected */}
-      {!gallery?.blobConfigured && (
-        <div className="mb-6 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-sm flex items-start gap-3 shadow-sm">
-          <Info className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
-          <div>
-            <p className="font-semibold mb-1">Vercel Blob Storage Kurulumu Hakkında</p>
-            <p className="text-xs text-amber-800 leading-relaxed">
-              Fotoğraf ve video eklemek/silmek için Vercel hesabınızda <strong>Storage &gt; Create Database &gt; Blob</strong> butonuna tıklamanız yeterlidir. Token otomatik bağlanır ve yüklemeleriniz anında çalışır.
-            </p>
-          </div>
-        </div>
-      )}
 
       {/* Alert Message */}
       {message && (

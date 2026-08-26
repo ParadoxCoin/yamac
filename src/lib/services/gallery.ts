@@ -99,7 +99,7 @@ export async function getGalleryData(): Promise<GalleryData> {
  */
 export async function saveGalleryData(data: GalleryData): Promise<void> {
   if (!isBlobConfigured()) {
-    throw new Error('Vercel Blob Storage bağlantısı bulunamadı. Lütfen Vercel panelinizden Storage > Create Database > Blob adımlarını tamamlayın.');
+    throw new Error('Bulut depolama bağlantısı bulunamadı.');
   }
 
   const updatedData = { ...data, updatedAt: new Date().toISOString() };
@@ -116,10 +116,17 @@ export async function saveGalleryData(data: GalleryData): Promise<void> {
     // ignore — may not exist
   }
 
-  await put(CONFIG_BLOB_PATH, JSON.stringify(updatedData, null, 2), {
-    access: 'public',
-    contentType: 'application/json',
-  });
+  try {
+    await put(CONFIG_BLOB_PATH, JSON.stringify(updatedData, null, 2), {
+      access: 'public',
+      contentType: 'application/json',
+    });
+  } catch (error: any) {
+    if (error?.message?.toLowerCase().includes('private') || error?.message?.toLowerCase().includes('access')) {
+      throw new Error("Depolama alanı 'Private (Özel)' olarak açılmış. Web sitesinde fotoğrafların görünmesi için Vercel panelinizden Blob oluştururken 'Public' seçmeniz gerekmektedir.");
+    }
+    throw error;
+  }
 }
 
 /**
@@ -127,7 +134,7 @@ export async function saveGalleryData(data: GalleryData): Promise<void> {
  */
 export async function uploadMedia(file: File, folder: string = 'gallery/media'): Promise<string> {
   if (!isBlobConfigured()) {
-    throw new Error('Vercel Blob Storage bağlantısı bulunamadı. Lütfen Vercel panelinizden Storage > Create Database > Blob adımlarını tamamlayın.');
+    throw new Error('Bulut depolama bağlantısı bulunamadı.');
   }
 
   const timestamp = Date.now();
@@ -137,12 +144,18 @@ export async function uploadMedia(file: File, folder: string = 'gallery/media'):
     .replace(/-+/g, '-');
   const path = `${folder}/${timestamp}-${safeName}`;
 
-  const blob = await put(path, file, {
-    access: 'public',
-    contentType: file.type,
-  });
-
-  return blob.url;
+  try {
+    const blob = await put(path, file, {
+      access: 'public',
+      contentType: file.type,
+    });
+    return blob.url;
+  } catch (error: any) {
+    if (error?.message?.toLowerCase().includes('private') || error?.message?.toLowerCase().includes('access')) {
+      throw new Error("Depolama alanı 'Private (Özel)' olarak açılmış. Web sitesinde fotoğrafların görünmesi için Vercel panelinizden Blob oluştururken 'Public' seçmeniz gerekmektedir.");
+    }
+    throw error;
+  }
 }
 
 /**
@@ -150,12 +163,16 @@ export async function uploadMedia(file: File, folder: string = 'gallery/media'):
  */
 export async function deleteMedia(url: string): Promise<void> {
   if (!isBlobConfigured()) {
-    throw new Error('Vercel Blob Storage bağlantısı bulunamadı. Lütfen Vercel panelinizden Storage > Create Database > Blob adımlarını tamamlayın.');
+    throw new Error('Bulut depolama bağlantısı bulunamadı.');
   }
 
   // Only delete blob URLs, not local /images/ paths
   if (url.startsWith('http') && url.includes('blob')) {
-    await del(url);
+    try {
+      await del(url);
+    } catch (error: any) {
+      console.warn('Media deletion note:', error?.message);
+    }
   }
 }
 
