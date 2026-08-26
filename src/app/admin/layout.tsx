@@ -26,6 +26,14 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               </Link>
 
               <Link
+                href="/admin/galeri"
+                className="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-xl hover:bg-[#122B5C] transition-colors"
+              >
+                <ImageIcon className="w-5 h-5 text-[#D4A96A]" />
+                Galeri Yönetimi
+              </Link>
+
+              <Link
                 href="/admin/randevular"
                 className="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-xl hover:bg-[#122B5C] transition-colors"
               >
