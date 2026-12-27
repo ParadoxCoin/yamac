@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, Playfair_Display } from "next/font/google";
 import { siteConfig } from "@/lib/config/site";
+import StickyInstagram from "@/components/layout/StickyInstagram";
 import "../globals.css";
 
 const inter = Inter({
@@ -206,6 +207,7 @@ export default async function LocaleLayout({
       </head>
       <body className={`${inter.className} antialiased min-h-screen flex flex-col`}>
         {children}
+        <StickyInstagram locale={locale} />
       </body>
     </html>
   );
