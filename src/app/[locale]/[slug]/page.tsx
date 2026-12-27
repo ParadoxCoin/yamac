@@ -1,7 +1,7 @@
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { landingPages } from '@/lib/content/landingPages';
-import Link from 'next/link';
+import { siteConfig } from '@/lib/config/site';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import Breadcrumb from '@/components/layout/Breadcrumb';
@@ -17,40 +17,62 @@ interface Props {
   }>;
 }
 
+const alternatePairs: Record<string, { tr: string; en: string }> = {
+  'antalya-yamac-parasutu': { tr: 'antalya-yamac-parasutu', en: 'antalya-paragliding' },
+  'antalya-paragliding': { tr: 'antalya-yamac-parasutu', en: 'antalya-paragliding' },
+  'antalya-tandem-yamac-parasutu': { tr: 'antalya-tandem-yamac-parasutu', en: 'antalya-tandem-paragliding' },
+  'antalya-tandem-paragliding': { tr: 'antalya-tandem-yamac-parasutu', en: 'antalya-tandem-paragliding' },
+  'antalya-yamac-parasutu-fiyatlari': { tr: 'antalya-yamac-parasutu-fiyatlari', en: 'antalya-paragliding-price' },
+  'antalya-paragliding-price': { tr: 'antalya-yamac-parasutu-fiyatlari', en: 'antalya-paragliding-price' },
+};
+
 export async function generateStaticParams() {
-  const params = [];
-  const locales = ['tr', 'en', 'ru', 'ar'];
-  for (const key of Object.keys(landingPages)) {
-    const page = landingPages[key];
-    for (const loc of locales) {
-      params.push({ locale: loc, slug: page.slug });
-    }
-  }
-  return params;
+  return Object.values(landingPages).map((page) => ({
+    locale: page.locale,
+    slug: page.slug,
+  }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug, locale } = await params;
   const page = landingPages[slug];
 
-  if (!page) {
+  if (!page || page.locale !== locale) {
     return {};
   }
 
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://yamac-five.vercel.app';
+  const baseUrl = siteConfig.url;
+  const pair = alternatePairs[slug];
 
   return {
     title: page.title,
     description: page.description,
-    keywords: page.keywords.join(', '),
+    keywords: page.keywords,
     alternates: {
       canonical: `${baseUrl}/${locale}/${slug}`,
+      ...(pair
+        ? {
+            languages: {
+              'tr-TR': `${baseUrl}/tr/${pair.tr}`,
+              'en-US': `${baseUrl}/en/${pair.en}`,
+              'x-default': `${baseUrl}/tr/${pair.tr}`,
+            },
+          }
+        : {}),
     },
     openGraph: {
       title: page.title,
       description: page.description,
       type: 'website',
       url: `${baseUrl}/${locale}/${slug}`,
+      images: [
+        {
+          url: `${baseUrl}/images/hero/antalya-yamac-parasutu-hero.jpg`,
+          width: 1200,
+          height: 630,
+          alt: page.h1,
+        },
+      ],
     },
   };
 }
@@ -59,7 +81,7 @@ export default async function LandingPage({ params }: Props) {
   const { slug, locale } = await params;
   const page = landingPages[slug];
 
-  if (!page) {
+  if (!page || page.locale !== locale) {
     notFound();
   }
 
@@ -101,7 +123,9 @@ export default async function LandingPage({ params }: Props) {
 
             <div className="max-w-3xl my-6">
               <span className="inline-block px-4 py-1.5 bg-[#4A9FD9]/20 text-[#4A9FD9] rounded-full text-xs font-bold uppercase tracking-wider mb-4 border border-[#4A9FD9]/30">
-                23 Yıllık Deneyim - Mehmet Bayraktar
+                {isTr
+                  ? '23 Yıllık Deneyim - Mehmet Bayraktar'
+                  : '23 Years Experience - Pilot Mehmet Bayraktar'}
               </span>
               <h1 className="font-[family-name:var(--font-heading)] text-3xl md:text-5xl font-extrabold mb-4 leading-tight">
                 {page.h1}
@@ -117,7 +141,7 @@ export default async function LandingPage({ params }: Props) {
                   rel="noopener noreferrer"
                   className="px-8 py-4 bg-[#25D366] hover:bg-[#1da851] text-white font-extrabold rounded-full transition-all transform hover:scale-105 shadow-xl text-base"
                 >
-                  WhatsApp ile Rezervasyon Al
+                  {isTr ? 'WhatsApp ile Rezervasyon Al' : 'Book via WhatsApp'}
                 </a>
               </div>
             </div>
@@ -157,25 +181,41 @@ export default async function LandingPage({ params }: Props) {
               <div className="lg:col-span-4 space-y-6">
                 <div className="bg-white rounded-3xl p-6 shadow-md border border-gray-200 sticky top-28">
                   <h3 className="font-bold text-xl text-[#0B1D3A] mb-4 pb-3 border-b border-gray-100">
-                    Özet Uçuş Bilgileri
+                    {isTr ? 'Özet Uçuş Bilgileri' : 'Flight Summary'}
                   </h3>
 
                   <ul className="space-y-4 text-sm text-gray-700">
                     <li className="flex items-start gap-3">
                       <ShieldCheck className="w-5 h-5 text-[#4A9FD9] flex-shrink-0 mt-0.5" />
-                      <span><strong>Pilot:</strong> Mehmet BAYRAKTAR (THSF & FAI T2 Lisanslı)</span>
+                      <span>
+                        <strong>{isTr ? 'Pilot:' : 'Pilot:'}</strong>{' '}
+                        {isTr
+                          ? 'Mehmet BAYRAKTAR (THSF & FAI T2 Lisanslı)'
+                          : 'Mehmet BAYRAKTAR (THSF & FAI T2 Licensed)'}
+                      </span>
                     </li>
                     <li className="flex items-start gap-3">
                       <Calendar className="w-5 h-5 text-[#4A9FD9] flex-shrink-0 mt-0.5" />
-                      <span><strong>Yaş:</strong> 5 - 90 Yaş Arası</span>
+                      <span>
+                        <strong>{isTr ? 'Yaş:' : 'Age:'}</strong>{' '}
+                        {isTr ? '5 - 90 Yaş Arası' : 'Ages 5 - 90'}
+                      </span>
                     </li>
                     <li className="flex items-start gap-3">
                       <Camera className="w-5 h-5 text-[#25D366] flex-shrink-0 mt-0.5" />
-                      <span><strong>Medya:</strong> Fotoğraf ve 4K Video Dahil</span>
+                      <span>
+                        <strong>{isTr ? 'Medya:' : 'Media:'}</strong>{' '}
+                        {isTr ? 'Fotoğraf ve 4K Video Dahil' : 'HD Photos & 4K Video Included'}
+                      </span>
                     </li>
                     <li className="flex items-start gap-3">
                       <MapPin className="w-5 h-5 text-[#4A9FD9] flex-shrink-0 mt-0.5" />
-                      <span><strong>Konum:</strong> Konyaaltı Varyant Büyük Seyir Terası</span>
+                      <span>
+                        <strong>{isTr ? 'Konum:' : 'Location:'}</strong>{' '}
+                        {isTr
+                          ? 'Konyaaltı Varyant Büyük Seyir Terası'
+                          : 'Konyaaltı Varyant Panoramic Terrace, Antalya'}
+                      </span>
                     </li>
                   </ul>
 
@@ -185,7 +225,7 @@ export default async function LandingPage({ params }: Props) {
                     rel="noopener noreferrer"
                     className="mt-6 w-full py-3.5 bg-[#25D366] hover:bg-[#1da851] text-white font-extrabold rounded-xl text-center block transition-colors shadow-md"
                   >
-                    WhatsApp'tan İletişime Geç
+                    {isTr ? "WhatsApp'tan İletişime Geç" : 'Contact via WhatsApp'}
                   </a>
                 </div>
               </div>

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Compass } from 'lucide-react';
+import { siteConfig } from '@/lib/config/site';
 
 export default function NotFound() {
   return (
@@ -37,7 +38,7 @@ export default function NotFound() {
             </Link>
 
             <a
-              href={`https://wa.me/${process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '905XXXXXXXXX'}`}
+              href={`https://wa.me/${siteConfig.whatsappNumber}`}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center px-6 py-3 bg-[#25D366] text-white rounded-lg hover:bg-[#1DA851] transition-colors font-medium"

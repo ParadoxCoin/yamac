@@ -1,14 +1,29 @@
 import type { Metadata } from 'next';
 import { getDictionary } from '@/lib/i18n/getDictionary';
 import type { Locale } from '@/lib/i18n/config';
+import { siteConfig } from '@/lib/config/site';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import Breadcrumb from '@/components/layout/Breadcrumb';
 
-export const metadata: Metadata = {
-  title: 'KVKK Aydınlatma Metni',
-  description: '6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) kapsamında aydınlatma metni.',
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  return {
+    title: 'KVKK Aydınlatma Metni',
+    description: '6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) kapsamında aydınlatma metni.',
+    alternates: {
+      canonical: `${siteConfig.url}/${locale}/kvkk`,
+    },
+    robots: {
+      index: false,
+      follow: true,
+    },
+  };
+}
 
 export default async function KvkkPage({
   params,

@@ -54,6 +54,23 @@ export default function Footer({ locale }: { locale?: string; dict?: any }) {
 
   const t = footerTexts[currentLocale] || footerTexts.tr;
 
+  const seoLinks =
+    currentLocale === 'tr'
+      ? [
+          { label: 'Antalya Yamaç Paraşütü', href: '/tr/antalya-yamac-parasutu' },
+          { label: 'Antalya Yamaç Paraşütü Fiyatları', href: '/tr/antalya-yamac-parasutu-fiyatlari' },
+          { label: 'Konyaaltı Yamaç Paraşütü', href: '/tr/antalya-konyaalti-yamac-parasutu' },
+          { label: 'Varyant Yamaç Paraşütü', href: '/tr/antalya-varyant-yamac-parasutu' },
+          { label: 'Falezler Yamaç Paraşütü', href: '/tr/antalya-falezler-yamac-parasutu' },
+          { label: 'Tandem Yamaç Paraşütü', href: '/tr/antalya-tandem-yamac-parasutu' },
+        ]
+      : [
+          { label: 'Antalya Paragliding', href: '/en/antalya-paragliding' },
+          { label: 'Antalya Paragliding Price', href: '/en/antalya-paragliding-price' },
+          { label: 'Tandem Paragliding Antalya', href: '/en/antalya-tandem-paragliding' },
+          { label: 'Tourist Paragliding Guide', href: '/en/blog/antalya-paragliding-guide-for-tourists' },
+        ];
+
   const whatsappMessage = currentLocale === 'en'
     ? `Hello, I would like to book tandem paragliding in Antalya.\n\nFull Name:\nNumber of People:\nPreferred Date:\nPreferred Time:\nApproximate Weight:\nAccommodation Area:\n\nI would like information about flight conditions and availability.`
     : currentLocale === 'ru'
@@ -205,6 +222,20 @@ export default function Footer({ locale }: { locale?: string; dict?: any }) {
             </div>
           </div>
 
+        </div>
+
+        <div className="border-t border-gray-800 pt-6 pb-6">
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-gray-400">
+            {seoLinks.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="hover:text-[#D4A96A] transition-colors"
+              >
+                {item.label}
+              </Link>
+            ))}
+          </div>
         </div>
 
         <div className="border-t border-gray-800 pt-8 text-center text-sm text-gray-400">

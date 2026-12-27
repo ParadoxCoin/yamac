@@ -3,6 +3,7 @@ import Image from 'next/image';
 import type { Metadata } from 'next';
 import { getDictionary } from '@/lib/i18n/getDictionary';
 import type { Locale } from '@/lib/i18n/config';
+import { siteConfig } from '@/lib/config/site';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import StickyWhatsApp from '@/components/layout/StickyWhatsApp';
@@ -17,14 +18,34 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const isTr = locale === 'tr';
+  const hasDedicatedPosts = locale === 'tr' || locale === 'en';
+  const title = isTr
+    ? 'Antalya Yamaç Paraşütü Blog & Uçuş Rehberi'
+    : 'Antalya Paragliding Blog & Flight Guides';
+  const description = isTr
+    ? 'Antalya yamaç paraşütü uçuş rehberleri, Konyaaltı ve Varyant kalkış noktası, güvenlik bilgileri ve fiyat ipuçları.'
+    : 'Paragliding flight guides in Antalya, Varyant & Falezler safety information, best flight times, and expert advice.';
 
   return {
-    title: isTr
-      ? 'Antalya Yamaç Paraşütü Blog & Rehber'
-      : 'Antalya Paragliding Blog & Guides',
-    description: isTr
-      ? "Antalya yamaç paraşütü uçuş rehberleri, güvenlik bilgileri, en iyi uçuş zamanları ve tavsiyeler."
-      : "Paragliding flight guides in Antalya, safety information, best flight times, and expert advice.",
+    title,
+    description,
+    alternates: {
+      canonical: `${siteConfig.url}/${locale}/blog`,
+      languages: {
+        'tr-TR': `${siteConfig.url}/tr/blog`,
+        'en-US': `${siteConfig.url}/en/blog`,
+        'x-default': `${siteConfig.url}/tr/blog`,
+      },
+    },
+    openGraph: {
+      title,
+      description,
+      url: `${siteConfig.url}/${locale}/blog`,
+      type: 'website',
+    },
+    robots: hasDedicatedPosts
+      ? { index: true, follow: true }
+      : { index: false, follow: true },
   };
 }
 
@@ -37,7 +58,7 @@ export default async function BlogListPage({
   const dict = await getDictionary(locale as Locale);
 
   const posts = Object.values(blogPosts).filter(
-    (p) => p.locale === locale || (locale === 'en' && p.locale === 'en')
+    (p) => p.locale === (locale === 'tr' ? 'tr' : 'en')
   );
 
   return (

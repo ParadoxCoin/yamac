@@ -1,14 +1,29 @@
 import type { Metadata } from 'next';
 import { getDictionary } from '@/lib/i18n/getDictionary';
 import type { Locale } from '@/lib/i18n/config';
+import { siteConfig } from '@/lib/config/site';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import Breadcrumb from '@/components/layout/Breadcrumb';
 
-export const metadata: Metadata = {
-  title: 'Açık Rıza Metni',
-  description: 'Fotoğraf ve video paylaşımı açık rıza beyanı.',
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  return {
+    title: 'Açık Rıza Metni',
+    description: 'Fotoğraf ve video paylaşımı açık rıza beyanı.',
+    alternates: {
+      canonical: `${siteConfig.url}/${locale}/acik-riza`,
+    },
+    robots: {
+      index: false,
+      follow: true,
+    },
+  };
+}
 
 export default async function ConsentPolicyPage({
   params,

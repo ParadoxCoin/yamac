@@ -1,46 +1,69 @@
 import type { MetadataRoute } from 'next';
 import { landingPages } from '@/lib/content/landingPages';
+import { blogPosts } from '@/lib/content/blogPosts';
+import { siteConfig } from '@/lib/config/site';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://yamacparasutuantalya.com';
-  const locales = ['tr', 'en', 'ru', 'ar'];
-
-  // Base pages for each locale
-  const basePages = [
-    '',
-    '/blog',
-    '/gizlilik-politikasi',
-    '/kvkk',
-    '/cerez-politikasi',
-    '/acik-riza',
-  ];
-
-  // Landing page slugs from landingPages registry
-  const landingSlugs = Object.keys(landingPages).map((slug) => `/${slug}`);
-
-  // Combine unique pages
-  const allPagePaths = Array.from(new Set([...basePages, ...landingSlugs]));
+  const baseUrl = siteConfig.url;
+  const locales = ['tr', 'en', 'ru', 'ar'] as const;
+  const now = new Date();
 
   const entries: MetadataRoute.Sitemap = [];
 
+  // Localized homepages
   for (const locale of locales) {
-    for (const pagePath of allPagePaths) {
-      entries.push({
-        url: `${baseUrl}/${locale}${pagePath}`,
-        lastModified: new Date(),
-        changeFrequency: pagePath === '' ? 'daily' : pagePath.includes('blog') ? 'weekly' : 'monthly',
-        priority: pagePath === '' ? 1.0 : pagePath.includes('blog') ? 0.7 : 0.8,
-        alternates: {
-          languages: {
-            'tr-TR': `${baseUrl}/tr${pagePath}`,
-            'en-US': `${baseUrl}/en${pagePath}`,
-            'ru-RU': `${baseUrl}/ru${pagePath}`,
-            'ar-SA': `${baseUrl}/ar${pagePath}`,
-            'x-default': `${baseUrl}/tr${pagePath}`,
-          },
+    entries.push({
+      url: `${baseUrl}/${locale}`,
+      lastModified: now,
+      changeFrequency: 'daily',
+      priority: locale === 'tr' ? 1.0 : 0.9,
+      alternates: {
+        languages: {
+          'tr-TR': `${baseUrl}/tr`,
+          'en-US': `${baseUrl}/en`,
+          'ru-RU': `${baseUrl}/ru`,
+          'ar-SA': `${baseUrl}/ar`,
+          'x-default': `${baseUrl}/tr`,
         },
-      });
-    }
+      },
+    });
+  }
+
+  // Blog index pages (only locales with published articles)
+  for (const blogLocale of ['tr', 'en'] as const) {
+    entries.push({
+      url: `${baseUrl}/${blogLocale}/blog`,
+      lastModified: now,
+      changeFrequency: 'weekly',
+      priority: 0.85,
+      alternates: {
+        languages: {
+          'tr-TR': `${baseUrl}/tr/blog`,
+          'en-US': `${baseUrl}/en/blog`,
+          'x-default': `${baseUrl}/tr/blog`,
+        },
+      },
+    });
+  }
+
+  // SEO landing pages (each in its target locale only)
+  for (const page of Object.values(landingPages)) {
+    entries.push({
+      url: `${baseUrl}/${page.locale}/${page.slug}`,
+      lastModified: now,
+      changeFrequency: 'weekly',
+      priority: 0.9,
+    });
+  }
+
+  // Individual blog posts (each in its target locale only)
+  for (const post of Object.values(blogPosts)) {
+    entries.push({
+      url: `${baseUrl}/${post.locale}/blog/${post.slug}`,
+      lastModified: new Date(post.publishDate),
+      changeFrequency: 'monthly',
+      priority: 0.8,
+    });
   }
 
   return entries;

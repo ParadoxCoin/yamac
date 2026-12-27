@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getDictionary } from '@/lib/i18n/getDictionary';
 import type { Locale } from '@/lib/i18n/config';
+import { siteConfig } from '@/lib/config/site';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import StickyWhatsApp from '@/components/layout/StickyWhatsApp';
@@ -28,15 +29,16 @@ export async function generateMetadata({
   const { locale, slug } = await params;
   const post = blogPosts[slug];
 
-  if (!post) {
+  if (!post || post.locale !== locale) {
     return { title: '404 - Not Found' };
   }
 
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://example.com';
+  const baseUrl = siteConfig.url;
 
   return {
     title: post.title,
     description: post.metaDescription,
+    keywords: post.tags,
     alternates: {
       canonical: `${baseUrl}/${locale}/blog/${slug}`,
     },
@@ -60,22 +62,33 @@ export default async function BlogPostPage({
   const { locale, slug } = await params;
   const post = blogPosts[slug];
 
-  if (!post) {
+  if (!post || post.locale !== locale) {
     notFound();
   }
 
   const dict = await getDictionary(locale as Locale);
+  const baseUrl = siteConfig.url;
 
   const articleSchema = {
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
     headline: post.title,
     description: post.metaDescription,
-    image: post.image,
+    image: `${baseUrl}${post.image}`,
     datePublished: post.publishDate,
+    keywords: post.tags.join(', '),
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': `${baseUrl}/${locale}/blog/${post.slug}`,
+    },
     author: {
       '@type': 'Person',
       name: post.author,
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: siteConfig.brandName,
+      url: baseUrl,
     },
   };
 

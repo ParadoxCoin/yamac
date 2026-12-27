@@ -31,6 +31,18 @@ function isRateLimited(ip: string): boolean {
   return record.count > maxRequests;
 }
 
+function applySecurityAndRobotsHeaders(request: NextRequest, response: NextResponse): NextResponse {
+  const host = request.headers.get('host') || '';
+  if (host.endsWith('.vercel.app')) {
+    response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+  }
+  response.headers.set('X-Content-Type-Options', 'nosniff');
+  response.headers.set('X-Frame-Options', 'DENY');
+  response.headers.set('X-XSS-Protection', '1; mode=block');
+  response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+  return response;
+}
+
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
@@ -46,7 +58,12 @@ export function middleware(request: NextRequest) {
     pathname === '/sitemap.xml' ||
     pathname.includes('.')
   ) {
-    return NextResponse.next();
+    const response = NextResponse.next();
+    const host = request.headers.get('host') || '';
+    if (host.endsWith('.vercel.app')) {
+      response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+    }
+    return response;
   }
 
   // Rate limiting for API routes
@@ -77,21 +94,21 @@ export function middleware(request: NextRequest) {
   );
 
   if (pathnameHasLocale) {
-    // Add security headers
-    const response = NextResponse.next();
-    response.headers.set('X-Content-Type-Options', 'nosniff');
-    response.headers.set('X-Frame-Options', 'DENY');
-    response.headers.set('X-XSS-Protection', '1; mode=block');
-    response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
-    return response;
+    return applySecurityAndRobotsHeaders(request, NextResponse.next());
   }
 
-  // Redirect to locale-prefixed path
+  // Redirect to locale-prefixed path (permanent 308 for default locale so Google transfers ranking equity to /tr)
+  const cookieLocale = request.cookies.get('NEXT_LOCALE')?.value;
+  const hasValidCookie = Boolean(cookieLocale && locales.includes(cookieLocale));
   const locale = getLocale(request);
   const newUrl = request.nextUrl.clone();
   newUrl.pathname = `/${locale}${pathname === '/' ? '' : pathname}`;
 
-  return NextResponse.redirect(newUrl);
+  const redirectResponse = NextResponse.redirect(newUrl, hasValidCookie ? 307 : 308);
+  if (hasValidCookie) {
+    redirectResponse.headers.set('Cache-Control', 'private, no-store');
+  }
+  return applySecurityAndRobotsHeaders(request, redirectResponse);
 }
 
 export const config = {

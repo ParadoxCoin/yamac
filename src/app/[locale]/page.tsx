@@ -25,8 +25,83 @@ export default async function HomePage({
   const { locale } = await params;
   const dict = await getDictionary(locale as Locale);
 
+  const faqSchema =
+    locale === 'en'
+      ? {
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: [
+            {
+              '@type': 'Question',
+              name: 'What is the minimum age for tandem paragliding in Antalya?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'Anyone aged 5 to 90 who is healthy can enjoy tandem paragliding. No prior experience or training is needed.',
+              },
+            },
+            {
+              '@type': 'Question',
+              name: 'Are photos and 4K videos included in the price?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'Yes! Professional action camera photos and 4K video recordings taken during your flight are included in the package price.',
+              },
+            },
+            {
+              '@type': 'Question',
+              name: 'Where do we take off and land in Antalya?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'Takeoff is from Konyaaltı Varyant Panoramic Viewpoint Terrace, and depending on wind conditions we land either back at Varyant or at Konyaaltı Beach.',
+              },
+            },
+          ],
+        }
+      : {
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: [
+            {
+              '@type': 'Question',
+              name: 'Antalya yamaç paraşütü kaç yaşından itibaren yapılır?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: '5 yaşından 90 yaşına kadar sağlıklı olan herkes tandem yamaç paraşütü yapabilir. Herhangi bir eğitim veya ön tecrübe gerektirmez.',
+              },
+            },
+            {
+              '@type': 'Question',
+              name: 'Fotoğraf ve 4K video çekimi fiyata dahil mi?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'Evet! Profesyonel aksiyon kamerası ile çekilen fotoğraf ve 4K video kayıtları standart uçuş paketimize dahildir.',
+              },
+            },
+            {
+              '@type': 'Question',
+              name: 'Antalya yamaç paraşütü kalkış ve iniş noktası neresidir?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'Kalkış Konyaaltı Varyant Büyük Seyir Terasından yapılır; hava durumuna göre kalkış alanına veya Konyaaltı Plajına iniş gerçekleştirilir.',
+              },
+            },
+            {
+              '@type': 'Question',
+              name: 'Yamaç paraşütü için kilo sınırı nedir?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'Standart üst kilo limiti 100 kg olup uygun rüzgar koşullarında pilot değerlendirmesiyle 105 kg’a kadar uçuş yapılabilmektedir.',
+              },
+            },
+          ],
+        };
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+      />
       <Header locale={locale} dict={dict} />
 
       <main className="flex-1">
